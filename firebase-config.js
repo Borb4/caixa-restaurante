@@ -3,18 +3,17 @@
 //    Esses dados não são segredo: quem protege o caixa são as regras do arquivo firestore.rules.
 //    Enquanto estiver "COLE_AQUI", o app abre em MODO DEMONSTRAÇÃO (dados só neste aparelho).
 export const firebaseConfig = {
-  apiKey: "AIzaSyCrVLCmpb84X_LQdLXOuT9KCISRPkFL8P4",
-  authDomain: "caixa-bistro.firebaseapp.com",
-  projectId: "caixa-bistro",
-  storageBucket: "caixa-bistro.firebasestorage.app",
-  messagingSenderId: "1048039195286",
-  appId: "1:1048039195286:web:23220c34e9dee30e5678b7"
+  apiKey: "AIzaSyCBYCHrmFTJ13zgC9Ssu02RzYtqF5Hf70U",
+  authDomain: "caixa-restaurante-d257e.firebaseapp.com",
+  projectId: "caixa-restaurante-d257e",
+  storageBucket: "caixa-restaurante-d257e.firebasestorage.app",
+  messagingSenderId: "883939890486",
+  appId: "1:883939890486:web:bb784567658ce9f60e8f97"
 };
 
 // 2) E-mails com acesso total (dono e administrador), em minúsculas.
 //    Tem que ser a MESMA lista do firestore.rules. Eles veem tudo, fazem backup e liberam os funcionários (aba Ajustes).
 export const emailsDonos = [
   "jvborba04@gmail.com",
-  "temperosdanona5@gmail.com",
-  "camily.jbc@gmail.com",
+  // "outro-email@gmail.com",   <- para dar acesso total a mais alguém: tire as duas barras e troque o e-mail
 ];
