@@ -6,9 +6,8 @@ service cloud.firestore {
     // Tem que ser a MESMA lista do firebase-config.js. Para mais alguém com acesso total, adicione na lista.
     function emailsDonos() {
       return [
-        'jvborba04@gmail.com',
-        'temperosdanona5@gmail.com',
-        'camily.jbc@gmail.com'
+        'jvborba04@gmail.com'
+        // , 'outro-email@gmail.com'   <- para dar acesso total a mais alguém: tire as duas barras desta linha e troque o e-mail
       ];
     }
     // =========================================================================================
