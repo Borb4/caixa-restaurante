@@ -679,14 +679,15 @@ function renderDevedores() {
     return `<div class="item" data-s="${s}"><div><div class="desc">${esc(d.nome)}</div><span class="st ${s}">${esc(txt)}</span>${d.telefone ? ` <span class="muted small">${esc(d.telefone)}</span>` : ""}
       <div class="small muted">${d.ult ? `Último pagamento: ${brl(d.ult.valor)} em ${dataBR(d.ult.data)}` : "Ainda não pagou nada"}</div></div>
       <span class="num ${d.saldo > 0 ? "neg" : "pos"}" style="font-weight:700">${brl(Math.max(0, d.saldo))}${d.saldo < 0 ? `<div class="small">crédito ${brl(-d.saldo)}</div>` : ""}</span>
-      ${ed ? formDev(d, ed) : `<div class="acts">${d.saldo > 0 ? `<button type="button" class="pay" data-dev="pagamento" data-id="${esc(d.id)}">Recebi pagamento</button>` : ""}<button type="button" data-dev="divida" data-id="${esc(d.id)}">+ Anotar fiado</button><button type="button" data-devhist="${esc(d.id)}">${hist ? "Fechar histórico" : "Histórico"}</button>${hist ? `<button type="button" class="pdf" data-devpdf="${esc(d.id)}">Exportar PDF</button>` : ""}${S.dono ? `<button type="button" class="del" data-devdel="${esc(d.id)}">Excluir</button>` : ""}</div>`}
+      ${ed ? formDev(d, ed) : `<div class="acts">${d.saldo > 0 ? `<button type="button" class="pay" data-dev="pagamento" data-id="${esc(d.id)}">Recebi pagamento</button>` : ""}<button type="button" data-dev="divida" data-id="${esc(d.id)}">+ Anotar fiado</button><button type="button" data-devhist="${esc(d.id)}">${hist ? "Fechar histórico" : "Histórico"}</button>${hist ? `<button type="button" class="pdf" data-devpdf="${esc(d.id)}" aria-expanded="${S.pdfMenu === d.id}">Exportar PDF</button>` : ""}${S.dono ? `<button type="button" class="del" data-devdel="${esc(d.id)}">Excluir</button>` : ""}</div>`}${hist && !ed && S.pdfMenu === d.id ? `<div class="pdfmenu" role="menu"><button type="button" role="menuitem" data-pdfacao="enviar" data-id="${esc(d.id)}">Enviar (WhatsApp…)</button><button type="button" role="menuitem" data-pdfacao="baixar" data-id="${esc(d.id)}">Baixar PDF</button></div>` : ""}
       ${hist ? `<div style="grid-column:1/-1" class="small">${movs.length ? movs.map(m => `<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0"><span>${esc(dataBR(m.data))} · ${m.tipo === "pagamento" ? "Pagou" + (m.forma ? " (" + esc(FORMAS[m.forma] || m.forma) + ")" : "") : "Fiado"}${m.obs ? " · " + esc(m.obs) : ""}</span><span class="num ${m.tipo === "pagamento" ? "pos" : "neg"}">${m.tipo === "pagamento" ? "−" : "+"}${brl(m.valor)}</span></div>`).join("") : "Sem movimentos."}</div>` : ""}</div>`;
   }).join("") : `<div class="empty">${busca ? "Ninguém com esse nome." : "Ninguém devendo. Use o botão abaixo para anotar um fiado."}</div>`;
 }
 // Extrato em PDF de uma pessoa: no celular abre o "Compartilhar" (WhatsApp etc.); no computador, baixa o arquivo.
 let logoPdf; // a logo é preparada antes, para o compartilhar abrir na hora do toque
 const prepararLogoPdf = () => { if (logoPdf === undefined) { logoPdf = null; carregarLogoJpeg("logo.png").then(l => { logoPdf = l; }); } };
-async function exportarFiadoPdf(id) {
+const podeCompartilharPdf = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch { return false; } };
+async function exportarFiadoPdf(id, acao = "baixar") {
   const d = S.devedores.find(x => x.id === id); if (!d) return;
   let blob;
   try { blob = gerarPdfFiado({ loja: "Temperos da Nona", nome: d.nome, telefone: d.telefone, combinado: d.combinado, movs: d.movs || [], logoJpeg: logoPdf }); }
@@ -694,7 +695,7 @@ async function exportarFiadoPdf(id) {
   const limpo = String(d.nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
   const nome = `fiado-${limpo}-${today()}.pdf`;
   const arq = typeof File === "function" ? new File([blob], nome, { type: "application/pdf" }) : null;
-  if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) {
+  if (acao === "enviar" && arq && navigator.canShare && navigator.canShare({ files: [arq] })) {
     try { await navigator.share({ files: [arq], title: "Extrato de fiado - " + d.nome }); return; }
     catch (err) { if (err && err.name === "AbortError") return; }
   }
@@ -722,7 +723,13 @@ $("#t-devedores").addEventListener("click", e => {
   const h = t.closest("[data-devhist]");
   if (h) { S.inline = S.inline && S.inline.id === "hist:" + h.dataset.devhist ? null : { id: "hist:" + h.dataset.devhist }; renderDevedores(); return; }
   const px = t.closest("[data-devpdf]");
-  if (px) { exportarFiadoPdf(px.dataset.devpdf); return; }
+  if (px) { // dá para compartilhar? mostra as opções Enviar / Baixar; se não, baixa direto
+    if (podeCompartilharPdf()) { S.pdfMenu = S.pdfMenu === px.dataset.devpdf ? null : px.dataset.devpdf; renderDevedores(); }
+    else exportarFiadoPdf(px.dataset.devpdf, "baixar");
+    return;
+  }
+  const pa = t.closest("[data-pdfacao]");
+  if (pa) { S.pdfMenu = null; renderDevedores(); exportarFiadoPdf(pa.dataset.id, pa.dataset.pdfacao); return; }
   const fm = t.closest("[data-pfm]");
   if (fm) { fm.parentElement.querySelectorAll("[data-pfm]").forEach(b => b.setAttribute("aria-pressed", String(b === fm))); return; }
   const dd = t.closest("[data-devdel]");
