@@ -84,7 +84,7 @@ Se no iPhone, com o app instalado na tela inicial, o login com Google não abrir
 
 - **Formas de recebimento:** dinheiro, Pix, débito, crédito e vale-refeição.
 - **Perda com taxas:** em **Ajustes > Taxas**, o dono digita a % que a maquininha ou o vale cobra em cada forma. No **Resumo do mês** o app mostra quanto foi perdido em cada uma (valor recebido × taxa ÷ 100), a % total perdida e o lucro já descontando as taxas.
-- **Devedores (fiado):** aba **Fiado**. Cadastre a pessoa com quanto deve e a data combinada. Dá para anotar mais fiado, registrar pagamento (que entra sozinho no caixa como "Fiado recebido") e ver o histórico. A lista mostra o último pagamento e quem está atrasado.
+- **Devedores (fiado):** aba **Fiado**. Cadastre a pessoa com quanto deve e a data combinada. Dá para anotar mais fiado, registrar pagamento (que entra sozinho no caixa como "Fiado recebido") e ver o histórico. Com o histórico aberto, o botão **Exportar PDF** gera o extrato só daquela pessoa: no celular abre o Compartilhar (dá para mandar direto no WhatsApp); no computador, baixa o arquivo. A lista mostra o último pagamento e quem está atrasado.
 - **Tipos de gasto:** cada saída é "Do dia a dia", "Fixo do mês" ou "Imprevisto". Salários entram como um quarto tipo, pela aba Contas. Cada categoria já sugere o tipo (dá para mudar em Ajustes).
 - **Gastos fixos:** cadastre uma vez (aluguel, luz…) com o dia do vencimento. Todo mês eles aparecem para marcar como pagos, e o valor pode ser ajustado na hora (conta de luz muda todo mês).
 - **Salários:** cadastre cada funcionário com o salário e o dia de pagamento. Dá para pagar o salário ou dar um vale; o app mostra quanto falta.
